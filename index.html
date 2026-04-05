@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Attendance System</title>
+</head>
+
+<body>
+
+<h2>Admin Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+
+<hr>
+
+<h2>Upload Excel</h2>
+<input type="file" id="file">
+<button onclick="upload()">Upload</button>
+
+<hr>
+
+<h2>User Attendance</h2>
+<input id="empId" placeholder="Enter ID">
+<button onclick="mark()">Punch</button>
+
+<p id="msg"></p>
+
+<hr>
+
+<button onclick="download()">Download Attendance</button>
+
+<script>
+function login() {
+    fetch('/login', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+            username: user.value,
+            password: pass.value
+        })
+    }).then(res=>res.json()).then(d=>alert(d.status));
+}
+
+function upload() {
+    let form = new FormData();
+    form.append("file", file.files[0]);
+
+    fetch('/upload', {method:'POST', body:form})
+    .then(res=>res.json()).then(d=>alert(d.status));
+}
+
+function mark() {
+    fetch('/mark', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({id: empId.value})
+    }).then(res=>res.json())
+    .then(d=>msg.innerText = d.msg);
+}
+
+function download() {
+    window.location = '/download';
+}
+</script>
+
+</body>
+</html>
